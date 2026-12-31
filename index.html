@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>観戦＆カメラ設定マイノート</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          },
+          colors: {
+            appbg: '#0f172a',
+            cardbg: '#1e293b',
+            cardhover: '#26354d',
+            borderdark: '#334155',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090e1a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-modal {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#090e1a] font-sans antialiased">
+
+  <!-- モバイルファーストコンテナ（最大幅480px中央寄せ、モバイルでは全画面） -->
+  <div id="app" class="w-full max-w-[480px] min-h-screen bg-appbg relative flex flex-col shadow-2xl sm:border-x border-borderdark/60">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-appbg/90 backdrop-blur-md border-b border-borderdark/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="header-title" class="text-base font-bold tracking-tight text-white leading-tight">観戦スケジュール</h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-400">観戦＆カメラ設定マイノート</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="openResetModal()" title="初期データにリセット" class="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-cardbg transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main id="main-content" class="flex-1 overflow-y-auto pb-24 px-4 pt-3">
+      <!-- JSで描画 -->
+    </main>
+
+    <!-- フローティング追加ボタン（予定・会場・ログタブで表示） -->
+    <button id="fab-btn" onclick="handleFabClick()" class="fixed bottom-20 right-4 sm:right-[calc(50%-224px)] z-30 w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white shadow-xl shadow-blue-600/30 flex items-center justify-center transition-all">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+    </button>
+
+    <!-- 下部タブナビゲーション（「予定」「チーム」「会場・設定」「ログ」） -->
+    <nav class="fixed bottom-0 w-full max-w-[480px] z-40 bg-[#0f172a]/95 backdrop-blur-lg border-t border-borderdark/80 px-2 py-1.5">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('schedule')" id="tab-schedule" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-medium">予定</span>
+        </button>
+        <button onclick="switchTab('teams')" id="tab-teams" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="text-[11px] font-medium">チーム</span>
+        </button>
+        <button onclick="switchTab('venues')" id="tab-venues" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
+          <span class="text-[11px] font-medium">会場・設定</span>
+        </button>
+        <button onclick="switchTab('logs')" id="tab-logs" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span class="text-[11px] font-medium">ログ</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 汎用モーダルコンテナ -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event)">
+      <div id="modal-content" class="w-full max-w-[480px] max-h-[88vh] overflow-y-auto bg-cardbg border-t sm:border border-borderdark rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-modal">
+        <!-- モーダル中身 -->
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-800/95 border border-slate-600 text-white text-xs font-medium shadow-xl backdrop-blur-md flex items-center gap-2 max-w-[420px] w-max">
+      <span id="toast-msg"></span>
+    </div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. マスタデータ・カラー定義
+    // ==========================================
+    const STORAGE_KEY = 'sports_cam_mynote_v4';
+
+    const SPORTS = {
+      npb: {
+        id: 'npb',
+        name: 'プロ野球',
+        short: 'NPB',
+        hex: '#3b82f6',
+        badge: 'bg-blue-500/15 text-blue-300 border-blue-500/40',
+        activeChip: 'bg-[#3b82f6] text-white border-[#3b82f6]',
+        dot: 'bg-[#3b82f6]',
+        syncType: 'iCal (.ics) 自動同期'
+      },
+      sv: {
+        id: 'sv',
+        name: 'SVリーグ',
+        short: 'SVリーグ',
+        hex: '#f97316',
+        badge: 'bg-orange-500/15 text-orange-300 border-orange-500/40',
+        activeChip: 'bg-[#f97316] text-white border-[#f97316]',
+        dot: 'bg-[#f97316]',
+        syncType: 'iCal (.ics) 自動同期'
+      },
+      wleague: {
+        id: 'wleague',
+        name: 'Wリーグ',
+        short: 'Wリーグ',
+        hex: '#ec4899',
+        badge: 'bg-pink-500/15 text-pink-300 border-pink-500/40',
+        activeChip: 'bg-[#ec4899] text-white border-[#ec4899]',
+        dot: 'bg-[#ec4899]',
+        syncType: 'AI定期巡回 (Web抽出)'
+      },
+      xleague: {
+        id: 'xleague',
+        name: 'Xリーグ',
+        short: 'Xリーグ',
+        hex: '#22c55e',
+        badge: 'bg-green-500/15 text-green-300 border-green-500/40',
+        activeChip: 'bg-[#22c55e] text-slate-950 border-[#22c55e]',
+        dot: 'bg-[#22c55e]',
+        syncType: 'AI定期巡回 (Web抽出)'
+      },
+      rugby: {
+        id: 'rugby',
+        name: 'リーグワン',
+        short: 'リーグワン',
+        hex: '#ef4444',
+        badge: 'bg-red-500/15 text-red-300 border-red-500/40',
+        activeChip: 'bg-[#ef4444] text-white border-[#ef4444]',
+        dot: 'bg-[#ef4444]',
+        syncType: 'AI定期巡回 (公式サイト抽出)'
+      },
+      tsukuba: {
+        id: 'tsukuba',
+        name: '筑波大',
+        short: '筑波大',
+        hex: '#a855f7',
+        badge: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+        activeChip: 'bg-[#a855f7] text-white border-[#a855f7]',
+        dot: 'bg-[#a855f7]',
+        syncType: 'AI定期巡回 (連盟サイト抽出)'
+      },
+      custom: {
+        id: 'custom',
+        name: 'その他・カスタム',
+        short: 'カスタム',
+        hex: '#14b8a6',
+        badge: 'bg-teal-500/15 text-teal-300 border-teal-500/40',
+        activeChip: 'bg-[#14b8a6] text-slate-950 border-[#14b8a6]',
+        dot: 'bg-[#14b8a6]',
+        syncType: 'ユーザー登録チーム'
+      }
+    };
+
+    const TEAM_MASTER = {
+      npb: [
+        { group: 'セ・リーグ', teams: ['読売ジャイアンツ', '阪神タイガース', '東京ヤクルトスワローズ', '横浜DeNAベイスターズ', '広島東洋カープ', '中日ドラゴンズ'] },
+        { group: 'パ・リーグ', teams: ['福岡ソフトバンクホークス', '千葉ロッテマリーンズ', '日本ハムファイターズ', 'オリックス・バファローズ', '東北楽天ゴールデンイーグルス', '埼玉西武ライオンズ'] }
+      ],
+      sv: [
+        { group: 'SVリーグ 男子', teams: ['サントリーサンバーズ大阪', '東京グレートベアーズ', '大阪ブルテオン', 'ウルフドッグス名古屋'] },
+        { group: 'SVリーグ 女子', teams: ['NECレッドロケッツ川崎', '大阪マーヴェラス', '埼玉上尾メディックス', 'Astemoリヴァーレ茨城'] }
+      ],
+      wleague: [
+        { group: 'Wプレミア', teams: ['富士通レッドウェーブ', 'デンソーアイリス', 'ENEOSサンフラワーズ', 'シャンソンVマジック', 'トヨタ自動車アンテロープス'] },
+        { group: 'Wフューチャー', teams: ['日立ハイテク', '東京羽田ヴィッキーズ', 'トヨタ紡織サンシャインラビッツ'] }
+      ],
+      xleague: [
+        { group: 'X1 Super', teams: ['富士通フロンティアーズ', 'パナソニックインパルス', 'オービックシーガルズ', '東京ガスクリエイターズ', 'IBM BIG BLUE'] }
+      ],
+      rugby: [
+        {
+          group: 'NTTジャパンラグビー リーグワン (D1)',
+          teams: [
+            '東芝ブレイブルーパス東京',
+            '埼玉パナソニックワイルドナイツ',
+            '東京サントリーサンゴリアス',
+            'クボタスピアーズ船橋・東京ベイ',
+            '横浜キヤノンイーグルス',
+            'コベルコ神戸スティーラーズ',
+            '静岡ブルーレヴズ',
+            'トヨタヴェルブリッツ',
+            'リコーブラックラムズ東京',
+            '三菱重工相模原ダイナボアーズ',
+            '浦安D-Rocks',
+            '三重ホンダヒート'
+          ]
+        }
+      ],
+      tsukuba: [
+        {
+          group: '筑波大学 体育会',
+          teams: [
+            '筑波大 硬式野球部',
+            '筑波大 男子バスケットボール部',
+            '筑波大 女子バスケットボール部',
+            '筑波大 男子バレーボール部',
+            '筑波大 女子バレーボール部',
+            '筑波大 ラグビー部（関東大学対抗戦）'
+          ]
+        }
+      ],
+      custom: []
+    };
+
+    const DEFAULT_FOLLOWED_TEAMS = [
+      '読売ジャイアンツ',
+      '東京ヤクルトスワローズ',
+      '東京グレートベアーズ',
+      'NECレッドロケッツ川崎',
+      '富士通レッドウェーブ',
+      'ENEOSサンフラワーズ',
+      '富士通フロンティアーズ',
+      '東芝ブレイブルーパス東京',
+      '東京サントリーサンゴリアス',
+      '筑波大 硬式野球部',
+      '筑波大 男子バスケットボール部',
+      '筑波大 女子バレーボール部',
+      '筑波大 ラグビー部（関東大学対抗戦）'
+    ];
+
+    // プリセット会場カメラ設定（8会場：ラグビー聖地を追加）
+    const DEFAULT_VENUES = [
+      {
+        id: 'v1',
+        name: '国立代々木競技場 第二体育館',
+        address: '東京都渋谷区神南2-1-1',
+        env: '屋内',
+        sports: ['Wリーグ', 'SVリーグ', '筑波大'],
+        gear: 'EOS R6 II / 70-200mm F2.8',
+        ss: '1/1000',
+        f: 'F2.8',
+        iso: '3200-5000',
+        wb: '4200K',
+        flicker: 'フリッカーレスON推奨。まれに緑かぶりするためAWBより色温度固定が安定。',
+        memo: '2階席前列は手すり被りに注意。コートエンド側は背景がスッキリしてゴール下やスパイクが撮りやすい。'
+      },
+      {
+        id: 'v2',
+        name: '有明アリーナ',
+        address: '東京都江東区有明1-11-1',
+        env: '屋内',
+        sports: ['SVリーグ', 'Wリーグ'],
+        gear: 'EOS R6 II / 70-200mm F2.8',
+        ss: '1/1250',
+        f: 'F2.8',
+        iso: '2500-3200',
+        wb: '4500K',
+        flicker: '最新LED照明のためフリッカーはほぼなし。明るさも十分。',
+        memo: '客席の傾斜が急で見晴らしが良い。3階席からでも200mm〜300mmあればコート全体と選手の表情を狙える。'
+      },
+      {
+        id: 'v3',
+        name: '大田区総合体育館',
+        address: '東京都大田区東蒲田1-11-1',
+        env: '屋内',
+        sports: ['Wリーグ', 'SVリーグ'],
+        gear: 'EOS R6 II / 70-200mm F2.8',
+        ss: '1/1000',
+        f: 'F2.8',
+        iso: '4000',
+        wb: '4300K',
+        flicker: 'LED照明で安定。フリッカーレスは念のためON。',
+        memo: 'エンド席はゴール下やスパイクの迫力が出しやすい。2階席はやや距離があるためテレコン併用もアリ。'
+      },
+      {
+        id: 'v4',
+        name: '東京ドーム',
+        address: '東京都文京区後楽1-3-61',
+        env: '屋内',
+        sports: ['プロ野球', 'Xリーグ'],
+        gear: 'EOS R6 II / 100-400mm F4.5-5.6',
+        ss: '1/1250',
+        f: 'F5.6',
+        iso: '3200',
+        wb: '4800K',
+        flicker: 'LED改修後はフリッカー軽減。白ユニフォームの白飛び防止で露出-0.3推奨。',
+        memo: 'ネット抜きのためAFリミッター必須。内野指定席からは400mmあるとバッテリー・打者の表情まで十分寄れる。'
+      },
+      {
+        id: 'v5',
+        name: '富士通スタジアム川崎',
+        address: '神奈川県川崎市川崎区富士見2-1-9',
+        env: '屋外',
+        sports: ['Xリーグ'],
+        gear: 'EOS R6 II / 70-200mm F2.8 + 1.4x',
+        ss: '1/1000',
+        f: 'F4',
+        iso: '6400(ナイター)',
+        wb: '4500K',
+        flicker: 'ナイターは照明ムラあり。日没前後は露出変化が激しいのでISOオート推奨。',
+        memo: 'バックスタンド側がフィールドとの距離が近く撮りやすい。冬場のナイターは防寒・バッテリー予備必須。'
+      },
+      {
+        id: 'v6',
+        name: 'つくばカピオ',
+        address: '茨城県つくば市竹園1-10-1',
+        env: '屋内',
+        sports: ['筑波大', 'SVリーグ'],
+        gear: 'EOS R6 II / 70-200mm F2.8',
+        ss: '1/800',
+        f: 'F2.8',
+        iso: '5000',
+        wb: '4000K',
+        flicker: 'やや暗めのためフリッカー対策必須。SSを欲張りすぎず1/800〜1/1000でISOを抑えるのが安定。',
+        memo: '観客席とコートが非常に近い。70mm側でも十分迫力が出るため、24-70mmも持参するとアップ写真が撮りやすい。'
+      },
+      {
+        id: 'v7',
+        name: '秩父宮ラグビー場',
+        address: '東京都港区北青山2-8-35',
+        env: '屋外',
+        sports: ['リーグワン', '筑波大'],
+        gear: 'EOS R6 II / 100-400mm F4.5-5.6 (or 100-500mm)',
+        ss: '1/1600',
+        f: 'F5.6',
+        iso: '400-1600(デー) / 6400(ナイター)',
+        wb: '5200K(晴天) / 4500K(ナイター)',
+        flicker: 'デーゲームは西日による逆光・明暗差に注意。ナイターは照明がやや暗めなのでISOオート上限12800推奨。',
+        memo: 'バックスタンド側はピッチが非常に近く臨場感抜群。トライシーンを狙うならインゴール寄りの席がおすすめ。冬場は防寒必須。'
+      },
+      {
+        id: 'v8',
+        name: '味の素スタジアム',
+        address: '東京都調布市西町376-3',
+        env: '屋外',
+        sports: ['リーグワン'],
+        gear: 'EOS R6 II / 100-500mm F4.5-7.1 (+ 1.4x)',
+        ss: '1/1600',
+        f: 'F7.1',
+        iso: '800-3200',
+        wb: '5000K',
+        flicker: '陸上トラック併設で距離があるため超望遠が必須。LED照明は安定しておりナイターでも色かぶりは少なめ。',
+        memo: '1階メイン・バックスタンド中段〜上段が見下ろしやすくフォーメーションも追いやすい。ピッチまで距離があるため400mm以上推奨。'
+      },
+      {
+        id: 'v9',
+        name: '横浜武道館',
+        address: '神奈川県横浜市中区翁町2-9-10',
+        env: '屋内',
+        sports: ['Wリーグ'],
+        gear: 'EOS R6 II / 70-200mm F2.8',
+        ss: '1/1000',
+        f: 'F2.8',
+        iso: '3200',
+        wb: '4400K',
+        flicker: '新しいアリーナでLED照明が明るく安定。フリッカーはほぼ気にならない。',
+        memo: 'コートと客席が近く臨場感が高い。関内駅から徒歩圏内でアクセス良好。'
+      },
+      {
+        id: 'v10',
+        name: 'バルドラール浦安アリーナ',
+        address: '千葉県浦安市舞浜2-27',
+        env: '屋内',
+        sports: ['Wリーグ'],
+        gear: 'EOS R6 II / 70-200mm F2.8',
+        ss: '1/1000',
+        f: 'F2.8',
+        iso: '4000',
+        wb: '4300K',
+        flicker: 'フリッカーレスON推奨。色温度固定で肌色を安定させやすい。',
+        memo: '舞浜駅から徒歩約10分。2階席からは俯瞰でパスコースやフォーメーションを追いやすい。'
+      },
+      {
+        id: 'v11',
+        name: '横須賀アリーナ',
+        address: '神奈川県横須賀市不入斗町1-2',
+        env: '屋内',
+        sports: ['Wリーグ'],
+        gear: 'EOS R6 II / 70-200mm F2.8',
+        ss: '1/1000',
+        f: 'F2.8',
+        iso: '4000-5000',
+        wb: '4200K',
+        flicker: 'フリッカーレスON推奨。',
+        memo: 'レッドウェーブのホームゲーム開催地。2階席からもコートが見やすい。'
+      },
+      {
+        id: 'v12',
+        name: '駒沢オリンピック公園総合運動場体育館',
+        address: '東京都世田谷区駒沢公園1-1',
+        env: '屋内',
+        sports: ['Wリーグ', '筑波大'],
+        gear: 'EOS R6 II / 70-200mm F2.8',
+        ss: '1/1000',
+        f: 'F2.8',
+        iso: '4000-5000',
+        wb: '4200K',
+        flicker: 'フリッカーレスON推奨。やや暖色寄りの照明。',
+        memo: '皇后杯などの会場。駒沢大学駅から徒歩約15分。'
+      }
+    ];
+
+    // 2026年12月〜2027年3月の試合データ（富士通レッドウェーブは2027年1〜3月の公式日程を反映）
+    const DEFAULT_GAMES = [
+      // 2026年12月
+      { id: 'g1', sport: 'wleague', date: '2026-12-19', time: '13:30', team: '富士通レッドウェーブ', matchup: 'デンソーアイリス vs 富士通レッドウェーブ', venue: '国立代々木競技場 第二体育館', attending: true },
+      { id: 'g2', sport: 'sv', date: '2026-12-19', time: '17:05', team: '東京グレートベアーズ', matchup: '東京グレートベアーズ vs サントリーサンバーズ大阪', venue: '有明アリーナ', attending: false },
+      { id: 'g3', sport: 'xleague', date: '2026-12-20', time: '14:00', team: '富士通フロンティアーズ', matchup: '富士通フロンティアーズ vs オービックシーガルズ（準決勝）', venue: '富士通スタジアム川崎', attending: true },
+      { id: 'g4', sport: 'tsukuba', date: '2026-12-26', time: '13:00', team: '筑波大 男子バスケットボール部', matchup: '筑波大 男子バスケ部 vs 白鷗大（ウィンター交流戦）', venue: 'つくばカピオ', attending: true },
+      { id: 'g5', sport: 'sv', date: '2026-12-27', time: '14:05', team: 'NECレッドロケッツ川崎', matchup: 'NECレッドロケッツ川崎 vs 大阪マーヴェラス', venue: '大田区総合体育館', attending: false },
+
+      // 2027年1月（富士通レッドウェーブ公式日程：皇后杯＆ユナイテッドカップ ＋ 他競技）
+      { id: 'g_r1', sport: 'tsukuba', date: '2027-01-02', time: '14:30', team: '筑波大 ラグビー部（関東大学対抗戦）', matchup: '筑波大 ラグビー部 vs 帝京大（全国大学選手権 準決勝）', venue: '秩父宮ラグビー場', attending: true },
+      { id: 'g6', sport: 'xleague', date: '2027-01-03', time: '15:00', team: '富士通フロンティアーズ', matchup: '富士通フロンティアーズ vs パナソニックインパルス（ライスボウル）', venue: '東京ドーム', attending: true },
+      { id: 'rw_0105', sport: 'wleague', date: '2027-01-05', time: '12:00', team: '富士通レッドウェーブ', matchup: '【第93回皇后杯】富士通レッドウェーブ vs 愛知学泉大・笠戸ブレイブスター勝者', venue: '駒沢オリンピック公園総合運動場体育館', attending: true },
+      { id: 'rw_0107', sport: 'wleague', date: '2027-01-07', time: '12:00', team: '富士通レッドウェーブ', matchup: '【第93回皇后杯 準々決勝】富士通レッドウェーブ（※進出時）', venue: '国立代々木競技場 第二体育館', attending: true },
+      { id: 'rw_0108', sport: 'wleague', date: '2027-01-08', time: '16:00', team: '富士通レッドウェーブ', matchup: '【第93回皇后杯 準決勝】富士通レッドウェーブ（※進出時）', venue: '国立代々木競技場 第二体育館', attending: true },
+      { id: 'g8', sport: 'sv', date: '2027-01-09', time: '16:05', team: '東京グレートベアーズ', matchup: '東京グレートベアーズ vs 大阪ブルテオン', venue: '有明アリーナ', attending: false },
+      { id: 'g9', sport: 'tsukuba', date: '2027-01-09', time: '11:00', team: '筑波大 女子バレーボール部', matchup: '筑波大 女子バレー部 vs 東海大（新春強化試合）', venue: 'つくばカピオ', attending: false },
+      { id: 'g_r2', sport: 'rugby', date: '2027-01-09', time: '14:30', team: '東芝ブレイブルーパス東京', matchup: '東芝ブレイブルーパス東京 vs 埼玉パナソニックワイルドナイツ', venue: '味の素スタジアム', attending: true },
+      { id: 'rw_0110', sport: 'wleague', date: '2027-01-10', time: '15:00', team: '富士通レッドウェーブ', matchup: '【第93回皇后杯 決勝】富士通レッドウェーブ（※進出時）', venue: '国立代々木競技場 第一体育館', attending: true },
+      { id: 'g11', sport: 'sv', date: '2027-01-10', time: '13:05', team: 'NECレッドロケッツ川崎', matchup: 'NECレッドロケッツ川崎 vs 埼玉上尾メディックス', venue: '国立代々木競技場 第二体育館', attending: false },
+      { id: 'g_r3', sport: 'rugby', date: '2027-01-10', time: '14:05', team: '東京サントリーサンゴリアス', matchup: '東京サントリーサンゴリアス vs クボタスピアーズ船橋・東京ベイ', venue: '秩父宮ラグビー場', attending: false },
+      { id: 'g12', sport: 'npb', date: '2027-01-16', time: '13:00', team: '読売ジャイアンツ', matchup: '読売ジャイアンツ 新人合同自主トレ公開', venue: 'ジャイアンツ球場', attending: false },
+      { id: 'g_r4', sport: 'rugby', date: '2027-01-16', time: '14:30', team: '東芝ブレイブルーパス東京', matchup: '東芝ブレイブルーパス東京 vs 東京サントリーサンゴリアス（府中ダービー）', venue: '秩父宮ラグビー場', attending: true },
+      { id: 'g14', sport: 'tsukuba', date: '2027-01-17', time: '13:30', team: '筑波大 男子バスケットボール部', matchup: '筑波大 男子バスケ部 vs 専修大（練習試合）', venue: 'つくばカピオ', attending: false },
+      { id: 'g15', sport: 'sv', date: '2027-01-23', time: '14:05', team: '東京グレートベアーズ', matchup: '東京グレートベアーズ vs ウルフドッグス名古屋', venue: '有明アリーナ', attending: true },
+      { id: 'g16', sport: 'npb', date: '2027-01-23', time: '11:00', team: '東京ヤクルトスワローズ', matchup: '東京ヤクルトスワローズ 合同自主トレ見学', venue: '戸田球場', attending: false },
+      { id: 'rw_0129', sport: 'wleague', date: '2027-01-29', time: '19:00', team: '富士通レッドウェーブ', matchup: '【ユナイテッドカップ GAME1】富士通レッドウェーブ vs トヨタ自動車アンテロープス', venue: '横浜武道館', attending: true },
+      { id: 'rw_0130', sport: 'wleague', date: '2027-01-30', time: '17:00', team: '富士通レッドウェーブ', matchup: '【ユナイテッドカップ 準決勝】富士通レッドウェーブ vs デンソーアイリス（※1/29勝利時）', venue: '横浜武道館', attending: true },
+      { id: 'g18', sport: 'tsukuba', date: '2027-01-30', time: '10:30', team: '筑波大 硬式野球部', matchup: '筑波大 硬式野球部 紅白戦（オープン公開）', venue: '筑波大野球場', attending: false },
+      { id: 'rw_0131', sport: 'wleague', date: '2027-01-31', time: '14:00', team: '富士通レッドウェーブ', matchup: '【ユナイテッドカップ 決勝】富士通レッドウェーブ vs ENEOS・トヨタ紡織勝者（※1/30勝利時）', venue: '横浜武道館', attending: true },
+
+      // 2027年2月（富士通レッドウェーブ公式日程：レギュラーシーズン 第10〜12週）
+      { id: 'rw_0213', sport: 'wleague', date: '2027-02-13', time: '15:00', team: '富士通レッドウェーブ', matchup: '【第10週 GAME1】トヨタ紡織サンシャインラビッツ vs 富士通レッドウェーブ', venue: 'バルドラール浦安アリーナ', attending: true },
+      { id: 'rw_0214', sport: 'wleague', date: '2027-02-14', time: '15:00', team: '富士通レッドウェーブ', matchup: '【第10週 GAME2】トヨタ紡織サンシャインラビッツ vs 富士通レッドウェーブ', venue: 'バルドラール浦安アリーナ', attending: true },
+      { id: 'rw_0220', sport: 'wleague', date: '2027-02-20', time: '14:30', team: '富士通レッドウェーブ', matchup: '【第11週 GAME1】日立ハイテク クーガーズ vs 富士通レッドウェーブ', venue: '日立市池の川さくらアリーナ', attending: false },
+      { id: 'rw_0221', sport: 'wleague', date: '2027-02-21', time: '14:30', team: '富士通レッドウェーブ', matchup: '【第11週 GAME2】日立ハイテク クーガーズ vs 富士通レッドウェーブ', venue: '日立市池の川さくらアリーナ', attending: false },
+      { id: 'rw_0227', sport: 'wleague', date: '2027-02-27', time: '13:00', team: '富士通レッドウェーブ', matchup: '【第12週 GAME1】アイシン ウィングス vs 富士通レッドウェーブ', venue: '豊橋市総合体育館', attending: false },
+      { id: 'rw_0228', sport: 'wleague', date: '2027-02-28', time: '13:00', team: '富士通レッドウェーブ', matchup: '【第12週 GAME2】アイシン ウィングス vs 富士通レッドウェーブ', venue: '豊橋市総合体育館', attending: false },
+
+      // 2027年3月（富士通レッドウェーブ公式日程：レギュラーシーズン 第13〜14週）
+      { id: 'rw_0306', sport: 'wleague', date: '2027-03-06', time: '14:00', team: '富士通レッドウェーブ', matchup: '【第13週 GAME1】富士通レッドウェーブ vs トヨタ自動車アンテロープス', venue: '横須賀アリーナ', attending: true },
+      { id: 'rw_0307', sport: 'wleague', date: '2027-03-07', time: '14:00', team: '富士通レッドウェーブ', matchup: '【第13週 GAME2】富士通レッドウェーブ vs トヨタ自動車アンテロープス', venue: '横須賀アリーナ', attending: true },
+      { id: 'rw_0313', sport: 'wleague', date: '2027-03-13', time: '14:00', team: '富士通レッドウェーブ', matchup: '【第14週 GAME1】シャンソンVマジック vs 富士通レッドウェーブ', venue: '静岡県武道館', attending: false },
+      { id: 'rw_0314', sport: 'wleague', date: '2027-03-14', time: '14:00', team: '富士通レッドウェーブ', matchup: '【第14週 GAME2】シャンソンVマジック vs 富士通レッドウェーブ', venue: '静岡県武道館', attending: false }
+    ];
+
+    const DEFAULT_LOGS = [
+      {
+        id: 'l1',
+        date: '2026-12-19',
+        sport: 'wleague',
+        matchup: '富士通レッドウェーブ vs ENEOSサンフラワーズ',
+        venue: '国立代々木競技場 第二体育館',
+        seat: '1階コートエンド 3列目',
+        memo: '70-200mm F2.8でバッチリ。フリッカーレスON＋4200K固定で色ムラなし。次回はゴール下のレイアップ狙いで70mm側も意識する。'
+      },
+      {
+        id: 'l2',
+        date: '2026-12-20',
+        sport: 'xleague',
+        matchup: '富士通フロンティアーズ vs オービックシーガルズ',
+        venue: '富士通スタジアム川崎',
+        seat: 'バックスタンド中央 5列目',
+        memo: '後半日没から一気に暗くなりISO 6400まで上昇。1.4xテレコンを途中で外してF2.8で撮った方が歩留まりが良かった。'
+      }
+    ];
+
+    // ==========================================
+    // 2. アプリケーション状態管理
+    // ==========================================
+    let state = {
+      activeTab: 'schedule', // 'schedule' | 'teams' | 'venues' | 'logs'
+      scheduleViewMode: 'calendar', // 'calendar' | 'list'
+      scheduleFilterAttending: false,
+      scheduleFilterSport: 'all',
+      calYear: 2027,
+      calMonth: 0, // 0 = 1月 (2027年1月)
+      selectedDate: '2027-01-29',
+      venueSearch: '',
+      activeTeamSport: 'wleague',
+      followedTeams: [],
+      customTeams: [], // { id, sport, customCategory, name, urlMemo }
+      venues: [],
+      games: [],
+      logs: []
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.followedTeams = parsed.followedTeams || [...DEFAULT_FOLLOWED_TEAMS];
+          state.customTeams = parsed.customTeams || [];
+          state.venues = parsed.venues || JSON.parse(JSON.stringify(DEFAULT_VENUES));
+          state.games = parsed.games || JSON.parse(JSON.stringify(DEFAULT_GAMES));
+          state.logs = parsed.logs || JSON.parse(JSON.stringify(DEFAULT_LOGS));
+        } else {
+          resetToDefaults(false);
+        }
+      } catch (e) {
+        console.error('Load error:', e);
+        resetToDefaults(false);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          followedTeams: state.followedTeams,
+          customTeams: state.customTeams,
+          venues: state.venues,
+          games: state.games,
+          logs: state.logs
+        }));
+      } catch (e) {
+        console.error('Save error:', e);
+      }
+    }
+
+    function resetToDefaults(shouldRender = true) {
+      state.followedTeams = [...DEFAULT_FOLLOWED_TEAMS];
+      state.customTeams = [];
+      state.venues = JSON.parse(JSON.stringify(DEFAULT_VENUES));
+      state.games = JSON.parse(JSON.stringify(DEFAULT_GAMES));
+      state.logs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
+      state.calYear = 2027;
+      state.calMonth = 0;
+      state.selectedDate = '2027-01-29';
+      saveState();
+      if (shouldRender) {
+        closeModal();
+        render();
+        showToast('初期サンプルデータにリセットしました');
+      }
+    }
+
+    // 指定競技に属する全チーム名（プリセット＋カスタム）を取得
+    function getAllTeamsForSport(sportId) {
+      const preset = (TEAM_MASTER[sportId] || []).flatMap(g => g.teams);
+      const custom = state.customTeams.filter(t => t.sport === sportId).map(t => t.name);
+      return [...new Set([...preset, ...custom])];
+    }
+
+    function formatDateJP(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      const dow = ['日', '月', '火', '水', '木', '金', '土'][new Date(y, m - 1, d).getDay()];
+      return `${m}/${d}(${dow})`;
+    }
+
+    // ==========================================
+    // 6. 「チーム」タブ描画（簡単チーム追加機能つき）
+    // ==========================================
+    function renderTeamsTab() {
+      const currentSport = SPORTS[state.activeTeamSport] || SPORTS.npb;
+      const groups = TEAM_MASTER[state.activeTeamSport] || [];
+      const customInSport = state.customTeams.filter(t => t.sport === state.activeTeamSport);
+
+      return `
+        <!-- 目立つ「＋ チームを簡単に追加」ボタン -->
+        <button onclick="openAddCustomTeamModal('${state.activeTeamSport}')" class="w-full mb-3.5 py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.99] text-white font-bold text-xs shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>チームを簡単に追加（カスタム登録）</span>
+        </button>
+
+        <!-- 競技切り替えタブ -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-3">
+          ${Object.values(SPORTS).map(s => `
+            <button onclick="setActiveTeamSport('${s.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors flex items-center gap-1.5 ${state.activeTeamSport === s.id ? s.activeChip : 'bg-cardbg text-slate-300 border-borderdark'}">
+              <span class="w-2 h-2 rounded-full ${state.activeTeamSport === s.id ? 'bg-white' : s.dot}"></span>
+              ${s.name}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-3 px-1">
+          <span>収集方式: <strong class="text-slate-200">${currentSport.syncType}</strong></span>
+          <span>フォロー中: <strong class="text-blue-400">${state.followedTeams.length}</strong>チーム</span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- ユーザー追加チームセクション -->
+          ${customInSport.length > 0 ? `
+            <div>
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-teal-400 mb-2 px-1 flex items-center gap-1.5">
+                <span>★ 追加したマイチーム</span>
+                <span class="text-[10px] text-slate-400 font-normal">(${customInSport.length}件)</span>
+              </h3>
+              <div class="bg-cardbg rounded-2xl border border-teal-500/30 divide-y divide-borderdark/70 overflow-hidden">
+                ${customInSport.map(ct => {
+                  const isOn = state.followedTeams.includes(ct.name);
+                  return `
+                    <div class="flex items-center justify-between px-3.5 py-3 hover:bg-cardhover/60 transition-colors gap-2">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-sm font-medium ${isOn ? 'text-white' : 'text-slate-400'} truncate">${escapeHtml(ct.name)}</span>
+                          ${ct.customCategory ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-teal-500/15 text-teal-300 border border-teal-500/30">${escapeHtml(ct.customCategory)}</span>` : ''}
+                        </div>
+                        ${ct.urlMemo ? `<div class="text-[10px] text-slate-400 truncate mt-0.5">🔗 ${escapeHtml(ct.urlMemo)}</div>` : ''}
+                      </div>
+                      <div class="flex items-center gap-2.5 shrink-0">
+                        <button onclick="deleteCustomTeam('${ct.id}')" title="カスタムチームを削除" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                          <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleTeam('${escapeHtml(ct.name)}')" class="sr-only peer" />
+                          <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-blue-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- プリセットチーム一覧 -->
+          ${groups.length > 0 ? groups.map(grp => `
+            <div>
+              <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">${escapeHtml(grp.group)}</h3>
+              <div class="bg-cardbg rounded-2xl border border-borderdark divide-y divide-borderdark/70 overflow-hidden">
+                ${grp.teams.map(teamName => {
+                  const isOn = state.followedTeams.includes(teamName);
+                  return `
+                    <label class="flex items-center justify-between px-3.5 py-3 cursor-pointer hover:bg-cardhover/60 transition-colors">
+                      <span class="text-sm font-medium ${isOn ? 'text-white' : 'text-slate-400'}">${escapeHtml(teamName)}</span>
+                      <div class="relative inline-flex items-center">
+                        <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleTeam('${escapeHtml(teamName)}')" class="sr-only peer" />
+                        <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-blue-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                      </div>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('') : (customInSport.length === 0 ? `
+            <div class="bg-cardbg/60 rounded-2xl border border-dashed border-borderdark py-8 px-4 text-center">
+              <p class="text-xs text-slate-400 mb-2">カスタム登録したチームがここに表示されます</p>
+              <p class="text-[11px] text-slate-500">上の「＋ チームを簡単に追加」から、好きな競技・チームを自由に登録できます。</p>
+            </div>
+          ` : '')}
+        </div>
+      `;
+    }
+
+    // --- 簡単チーム追加モーダル ---
+    function openAddCustomTeamModal(defaultSport = 'rugby') {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-white">チームを簡単に追加</h2>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-appbg text-slate-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="saveCustomTeam(event)" class="space-y-3.5 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">競技カテゴリー *</label>
+            <select id="ct-sport" onchange="toggleCustomCatInput(this.value)" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2.5 text-white focus:border-blue-500 focus:outline-none">
+              ${Object.values(SPORTS).map(s => `<option value="${s.id}" ${s.id === defaultSport ? 'selected' : ''}>${s.name}</option>`).join('')}
+            </select>
+          </div>
+          <div id="ct-custom-cat-wrap" class="${defaultSport === 'custom' ? '' : 'hidden'}">
+            <label class="block text-slate-400 mb-1">カスタム競技名（任意）</label>
+            <input id="ct-custom-cat" placeholder="例: 大学ラグビー、サッカー、高校野球など" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2.5 text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">チーム名 *</label>
+            <input id="ct-name" required placeholder="例: 早稲田大ラグビー部、地元クラブチーム" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2.5 text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">公式サイト / カレンダーURLメモ（任意）</label>
+            <input id="ct-url" placeholder="https://... （将来の自動同期用メモ）" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2.5 text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+          <p class="text-[11px] text-slate-400 bg-appbg/70 p-2.5 rounded-xl border border-borderdark/60">
+            ※ 保存すると即座にチームリストへ追加され、自動的に<strong>フォローON</strong>になります。
+          </p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg">
+            チームを追加してフォローする
+          </button>
+        </form>
+      `);
+    }
+
+    function toggleCustomCatInput(val) {
+      const wrap = document.getElementById('ct-custom-cat-wrap');
+      if (!wrap) return;
+      if (val === 'custom') wrap.classList.remove('hidden');
+      else wrap.classList.add('hidden');
+    }
+
+    function saveCustomTeam(e) {
+      e.preventDefault();
+      const sport = document.getElementById('ct-sport').value;
+      const customCategory = document.getElementById('ct-custom-cat').value.trim();
+      const name = document.getElementById('ct-name').value.trim();
+      const urlMemo = document.getElementById('ct-url').value.trim();
+      if (!name) return;
+
+      state.customTeams.unshift({
+        id: 'ct_' + Date.now(),
+        sport,
+        customCategory: sport === 'custom' ? customCategory : '',
+        name,
+        urlMemo
+      });
+      if (!state.followedTeams.includes(name)) {
+        state.followedTeams.push(name);
+      }
+      state.activeTeamSport = sport;
+      saveState();
+      closeModal();
+      render();
+      showToast(`「${name}」を追加＆フォローしました`);
+    }
+
+    function deleteCustomTeam(ctId) {
+      const target = state.customTeams.find(t => t.id === ctId);
+      if (!target) return;
+      state.customTeams = state.customTeams.filter(t => t.id !== ctId);
+      state.followedTeams = state.followedTeams.filter(n => n !== target.name);
+      saveState();
+      render();
+      showToast(`「${target.name}」を削除しました`);
+    }
+
+    function toDateStr(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, '0');
+      const d = String(day).padStart(2, '0');
+      return `${year}-${m}-${d}`;
+    }
+
+    function findVenueByName(venueName) {
+      if (!venueName) return null;
+      return state.venues.find(v =>
+        v.name === venueName ||
+        venueName.includes(v.name) ||
+        v.name.includes(venueName)
+      );
+    }
+
+    // Googleマップ（地図表示＆現在地からの経路案内）URL生成ヘルパー
+    function getMapsSearchUrl(venueName, address = '') {
+      const q = address ? `${venueName} ${address}` : venueName;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    }
+
+    function getMapsDirectionsUrl(venueName, address = '') {
+      const dest = address ? `${venueName} ${address}` : venueName;
+      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+    }
+
+    function getFilteredGames() {
+      return state.games.filter(g => {
+        const isFollowed = !g.team || state.followedTeams.includes(g.team);
+        if (!isFollowed) return false;
+        if (state.scheduleFilterAttending && !g.attending) return false;
+        if (state.scheduleFilterSport !== 'all' && g.sport !== state.scheduleFilterSport) return false;
+        return true;
+      }).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2500);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // 4. タブ切り替え・メイン描画
+    // ==========================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      render();
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function render() {
+      const titles = {
+        schedule: { t: '観戦スケジュール', s: `フォロー中 ${state.followedTeams.length}チームを表示` },
+        teams: { t: 'チーム選択', s: 'ONにしたチームの予定を自動統合' },
+        venues: { t: '会場・カメラ設定', s: `登録済みマスタ（${state.venues.length}会場）` },
+        logs: { t: '観戦＆撮影ログ', s: `振り返り記録（${state.logs.length}件）` }
+      };
+      document.getElementById('header-title').textContent = titles[state.activeTab].t;
+      document.getElementById('header-subtitle').textContent = titles[state.activeTab].s;
+
+      ['schedule', 'teams', 'venues', 'logs'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === state.activeTab) {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-400 bg-blue-500/15 transition-colors';
+        } else {
+          btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition-colors';
+        }
+      });
+
+      const fab = document.getElementById('fab-btn');
+      if (state.activeTab === 'teams') {
+        fab.classList.add('hidden');
+      } else {
+        fab.classList.remove('hidden');
+      }
+
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'schedule') main.innerHTML = renderScheduleTab();
+      else if (state.activeTab === 'teams') main.innerHTML = renderTeamsTab();
+      else if (state.activeTab === 'venues') main.innerHTML = renderVenuesTab();
+      else if (state.activeTab === 'logs') main.innerHTML = renderLogsTab();
+    }
+
+    // ==========================================
+    // 5. 「予定」タブ（カレンダー ＋ リスト）
+    // ==========================================
+    function renderScheduleTab() {
+      const filteredGames = getFilteredGames();
+      const attendingCount = state.games.filter(g => (!g.team || state.followedTeams.includes(g.team)) && g.attending).length;
+
+      let html = `
+        <!-- 表示モード切替（カレンダー / リスト）＋ ★現地観戦フィルター -->
+        <div class="flex items-center gap-2 mb-2.5">
+          <div class="flex bg-cardbg p-1 rounded-xl border border-borderdark flex-1">
+            <button onclick="setScheduleViewMode('calendar')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${state.scheduleViewMode === 'calendar' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+              <span>カレンダー</span>
+            </button>
+            <button onclick="setScheduleViewMode('list')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${state.scheduleViewMode === 'list' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+              <span>リスト</span>
+            </button>
+          </div>
+          <button onclick="toggleAttendingFilter()" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1 ${state.scheduleFilterAttending ? 'bg-amber-400 text-slate-950 border-amber-300 shadow' : 'bg-cardbg text-slate-300 border-borderdark hover:border-amber-400/50'}">
+            <span>★ 現地</span>
+            <span class="text-[10px] px-1.5 rounded-full ${state.scheduleFilterAttending ? 'bg-slate-950/20' : 'bg-slate-700 text-slate-300'}">${attendingCount}</span>
+          </button>
+        </div>
+
+        <!-- 公式サイトテキストからの一括登録ボタン -->
+        <button onclick="openBulkImportModal()" class="w-full mb-3 py-2.5 px-3.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-[0.99] border border-indigo-400/40 text-indigo-200 text-xs font-bold flex items-center justify-between transition-all">
+          <span class="flex items-center gap-2">
+            <span>📋</span>
+            <span>公式サイトのテキストから一括登録</span>
+          </span>
+          <span class="text-[10px] px-2 py-0.5 rounded-lg bg-indigo-500/30 text-indigo-100">コピペ対応</span>
+        </button>
+
+        <!-- 競技別フィルターチップ -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-3">
+          <button onclick="setSportFilter('all')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${state.scheduleFilterSport === 'all' ? 'bg-slate-100 text-slate-900 border-white' : 'bg-cardbg text-slate-300 border-borderdark'}">
+            すべて
+          </button>
+          ${Object.values(SPORTS).map(s => `
+            <button onclick="setSportFilter('${s.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors flex items-center gap-1.5 ${state.scheduleFilterSport === s.id ? s.activeChip : 'bg-cardbg text-slate-300 border-borderdark'}">
+              <span class="w-2 h-2 rounded-full ${state.scheduleFilterSport === s.id ? 'bg-white' : s.dot}"></span>
+              ${s.short}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      if (state.scheduleViewMode === 'calendar') {
+        html += renderCalendarView(filteredGames);
+      } else {
+        html += renderListView(filteredGames);
+      }
+      return html;
+    }
+
+    // --- カレンダー表示 ---
+    function renderCalendarView(filteredGames) {
+      const year = state.calYear;
+      const month = state.calMonth; // 0-indexed
+      const firstDayOfWeek = new Date(year, month, 1).getDay(); // 0(日) - 6(土)
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // 日付ごとの試合マップを作成
+      const gamesByDate = {};
+      filteredGames.forEach(g => {
+        if (!gamesByDate[g.date]) gamesByDate[g.date] = [];
+        gamesByDate[g.date].push(g);
+      });
+
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
+      let cellsHtml = '';
+      // 前月の空白セル
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        cellsHtml += `<div class="h-14 rounded-xl bg-appbg/30"></div>`;
+      }
+
+      // 当月の日付セル
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = toDateStr(year, month, day);
+        const dayGames = gamesByDate[dateStr] || [];
+        const isSelected = state.selectedDate === dateStr;
+        const hasAttending = dayGames.some(g => g.attending);
+        const dow = (firstDayOfWeek + day - 1) % 7;
+
+        // 該当日の競技カラードット（重複排除して最大5色表示）
+        const uniqueSports = [...new Set(dayGames.map(g => g.sport))];
+
+        let numColor = 'text-slate-200';
+        if (dow === 0) numColor = 'text-rose-400';
+        else if (dow === 6) numColor = 'text-sky-400';
+
+        let cellBorder = 'border-borderdark/50 bg-appbg/60 hover:bg-cardhover/60';
+        if (isSelected) {
+          cellBorder = 'border-blue-400 bg-blue-600/25 ring-1 ring-blue-400';
+        } else if (hasAttending) {
+          cellBorder = 'border-amber-400/60 bg-amber-500/10 hover:bg-amber-500/15';
+        }
+
+        cellsHtml += `
+          <button onclick="selectCalendarDate('${dateStr}')" class="h-14 rounded-xl border p-1 flex flex-col items-center justify-between transition-all relative ${cellBorder}">
+            <div class="w-full flex items-center justify-between px-0.5">
+              <span class="text-xs font-bold ${isSelected ? 'text-white' : numColor}">${day}</span>
+              ${hasAttending ? `<span class="text-[10px] text-amber-400 leading-none">★</span>` : ''}
+            </div>
+            <div class="flex items-center justify-center gap-0.5 flex-wrap pb-0.5">
+              ${uniqueSports.map(spId => {
+                const sp = SPORTS[spId] || SPORTS.npb;
+                return `<span class="w-1.5 h-1.5 rounded-full ${sp.dot}"></span>`;
+              }).join('')}
+            </div>
+          </button>
+        `;
+      }
+
+      // 選択中の日付の試合一覧
+      const selectedGames = gamesByDate[state.selectedDate] || [];
+
+      return `
+        <!-- カレンダーカード -->
+        <div class="bg-cardbg rounded-2xl border border-borderdark p-3 mb-4 shadow-sm">
+          <!-- 年月ヘッダー -->
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeCalMonth(-1)" class="w-8 h-8 rounded-xl bg-appbg border border-borderdark flex items-center justify-center text-slate-300 hover:text-white active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              </button>
+              <h2 class="text-sm font-bold text-white px-2 tracking-wide">${year}年 ${month + 1}月</h2>
+              <button onclick="changeCalMonth(1)" class="w-8 h-8 rounded-xl bg-appbg border border-borderdark flex items-center justify-center text-slate-300 hover:text-white active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              </button>
+            </div>
+            <button onclick="jumpToCurrentMonth()" class="px-2.5 py-1 rounded-lg bg-appbg border border-borderdark text-[11px] font-semibold text-blue-300 hover:bg-blue-500/10">
+              今月
+            </button>
+          </div>
+
+          <!-- 曜日ヘッダー -->
+          <div class="grid grid-cols-7 gap-1 mb-1.5 text-center">
+            ${weekdays.map((w, idx) => `
+              <div class="text-[10px] font-bold ${idx === 0 ? 'text-rose-400' : idx === 6 ? 'text-sky-400' : 'text-slate-400'}">${w}</div>
+            `).join('')}
+          </div>
+
+          <!-- 日付グリッド -->
+          <div class="grid grid-cols-7 gap-1">
+            ${cellsHtml}
+          </div>
+
+          <!-- 凡例 -->
+          <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-borderdark/60 text-[10px] text-slate-400 flex-wrap gap-1.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              ${Object.values(SPORTS).map(s => `
+                <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span>${s.short}</span>
+              `).join('')}
+            </div>
+            <span class="text-amber-400 font-semibold">★ 現地観戦</span>
+          </div>
+        </div>
+
+        <!-- 選択日の試合一覧 -->
+        <div class="mb-2 flex items-center justify-between px-0.5">
+          <h3 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 rounded-full bg-blue-500 inline-block"></span>
+            ${formatDateJP(state.selectedDate)} の予定（${selectedGames.length}件）
+          </h3>
+          <button onclick="openAddGameModal('${state.selectedDate}')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">
+            ＋ この日に追加
+          </button>
+        </div>
+
+        ${selectedGames.length === 0 ? `
+          <div class="bg-cardbg/60 rounded-2xl border border-dashed border-borderdark py-8 px-4 text-center">
+            <p class="text-xs text-slate-400 mb-3">この日の予定はありません</p>
+            <button onclick="openAddGameModal('${state.selectedDate}')" class="px-4 py-2 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-semibold hover:bg-blue-600/30">
+              ＋ この日に予定を追加する
+            </button>
+          </div>
+        ` : `
+          <div class="space-y-3">
+            ${selectedGames.map(g => renderGameCard(g)).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // --- リスト表示 ---
+    function renderListView(filteredGames) {
+      if (filteredGames.length === 0) {
+        return `
+          <div class="mt-8 text-center py-10 px-4 bg-cardbg/60 rounded-2xl border border-dashed border-borderdark">
+            <p class="text-slate-300 text-sm font-medium mb-1">該当する試合予定がありません</p>
+            <p class="text-slate-500 text-xs mb-4">「チーム」タブで応援チームをONにするか、右下の＋から予定を追加できます。</p>
+            <button onclick="switchTab('teams')" class="px-4 py-2 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-semibold">
+              チームを選択する
+            </button>
+          </div>
+        `;
+      }
+      return `<div class="space-y-3">${filteredGames.map(g => renderGameCard(g)).join('')}</div>`;
+    }
+
+    // --- 試合カード共通コンポーネント ---
+    function renderGameCard(g) {
+      const sp = SPORTS[g.sport] || SPORTS.npb;
+      const venueObj = findVenueByName(g.venue);
+
+      return `
+        <div class="bg-cardbg rounded-2xl border ${g.attending ? 'border-amber-400/50' : 'border-borderdark'} p-3.5 shadow-sm transition-all">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${sp.badge}">${sp.short}</span>
+              <span class="text-xs font-bold text-slate-200 tracking-wide">${formatDateJP(g.date)} ${escapeHtml(g.time)}</span>
+            </div>
+            <button onclick="toggleAttending('${g.id}')" class="shrink-0 px-2.5 py-1 rounded-xl text-xs font-bold border transition-all ${g.attending ? 'bg-amber-400/20 text-amber-300 border-amber-400/50' : 'bg-appbg text-slate-400 border-borderdark hover:text-slate-200'}">
+              ${g.attending ? '★ 現地観戦' : '☆ 現地観戦'}
+            </button>
+          </div>
+
+          <h3 class="text-sm font-bold text-white leading-snug mb-1.5">${escapeHtml(g.matchup)}</h3>
+
+          <div class="flex items-center justify-between gap-2 text-xs text-slate-400 mb-2.5">
+            <a href="${getMapsSearchUrl(g.venue, venueObj ? venueObj.address : '')}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 hover:text-blue-300 transition-colors min-w-0">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span class="truncate underline decoration-slate-600 underline-offset-2">${escapeHtml(g.venue)}</span>
+            </a>
+            <div class="flex items-center gap-1 shrink-0">
+              <a href="${getMapsDirectionsUrl(g.venue, venueObj ? venueObj.address : '')}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold flex items-center gap-1 transition-colors">
+                <span>🧭 経路</span>
+              </a>
+            </div>
+          </div>
+
+          ${venueObj ? `
+            <button onclick="openVenueDetailModal('${venueObj.id}')" class="w-full text-left bg-blue-500/10 hover:bg-blue-500/15 active:scale-[0.99] border border-blue-500/30 rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition-all">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-blue-300 flex items-center gap-1 mb-0.5">
+                  <span>📷 設定メモあり</span>
+                  <span class="text-[10px] text-slate-400 font-normal truncate">(${escapeHtml(venueObj.gear)})</span>
+                </div>
+                <div class="text-[11px] text-slate-200 truncate">
+                  SS ${escapeHtml(venueObj.ss)}・${escapeHtml(venueObj.f)}・ISO ${escapeHtml(venueObj.iso)}・${escapeHtml(venueObj.wb)}
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          ` : `
+            <button onclick="openVenueFormModal(null, '${escapeHtml(g.venue)}')" class="w-full text-left bg-appbg/60 hover:bg-appbg border border-dashed border-borderdark rounded-xl px-3 py-2 flex items-center justify-between text-[11px] text-slate-400 transition-colors">
+              <span>📷 メモを作成（未登録会場）</span>
+              <span class="text-blue-400 font-bold">＋</span>
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    function setScheduleViewMode(mode) {
+      state.scheduleViewMode = mode;
+      render();
+    }
+
+    function toggleAttendingFilter() {
+      state.scheduleFilterAttending = !state.scheduleFilterAttending;
+      render();
+    }
+
+    function setSportFilter(sportId) {
+      state.scheduleFilterSport = sportId;
+      render();
+    }
+
+    function changeCalMonth(delta) {
+      const d = new Date(state.calYear, state.calMonth + delta, 1);
+      state.calYear = d.getFullYear();
+      state.calMonth = d.getMonth();
+      state.selectedDate = toDateStr(state.calYear, state.calMonth, 1);
+      render();
+    }
+
+    function jumpToCurrentMonth() {
+      // サンプルデータのメイン月（2027年1月）へ移動
+      state.calYear = 2027;
+      state.calMonth = 0;
+      state.selectedDate = '2027-01-29';
+      render();
+    }
+
+    function selectCalendarDate(dateStr) {
+      state.selectedDate = dateStr;
+      render();
+    }
+
+    function toggleAttending(gameId) {
+      const g = state.games.find(x => x.id === gameId);
+      if (!g) return;
+      g.attending = !g.attending;
+      saveState();
+      render();
+      showToast(g.attending ? '★ 現地観戦に登録しました' : '現地観戦を解除しました');
+    }
+
+    function setActiveTeamSport(sportId) {
+      state.activeTeamSport = sportId;
+      render();
+    }
+
+    function toggleTeam(teamName) {
+      const idx = state.followedTeams.indexOf(teamName);
+      if (idx >= 0) {
+        state.followedTeams.splice(idx, 1);
+      } else {
+        state.followedTeams.push(teamName);
+      }
+      saveState();
+      render();
+    }
+
+    // ==========================================
+    // 7. 「会場・設定」タブ描画
+    // ==========================================
+    function renderVenuesTab() {
+      const q = state.venueSearch.trim().toLowerCase();
+      const list = state.venues.filter(v => {
+        if (!q) return true;
+        return v.name.toLowerCase().includes(q) ||
+               v.sports.join(' ').toLowerCase().includes(q) ||
+               (v.flicker || '').toLowerCase().includes(q) ||
+               (v.memo || '').toLowerCase().includes(q);
+      });
+
+      let html = `
+        <div class="relative mb-3.5">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input type="text" value="${escapeHtml(state.venueSearch)}" oninput="onVenueSearch(this.value)" placeholder="会場名・競技・キーワードで検索..." class="w-full bg-cardbg border border-borderdark rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+        </div>
+      `;
+
+      if (list.length === 0) {
+        html += `<p class="text-center text-xs text-slate-500 py-10">該当する会場が見つかりません</p>`;
+        return html;
+      }
+
+      html += `<div class="space-y-3">`;
+      list.forEach(v => {
+        html += `
+          <div onclick="openVenueDetailModal('${v.id}')" class="bg-cardbg hover:bg-cardhover active:scale-[0.99] rounded-2xl border border-borderdark p-3.5 cursor-pointer transition-all">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-white leading-snug">${escapeHtml(v.name)}</h3>
+                ${v.address ? `<p class="text-[10px] text-slate-400 mt-0.5 truncate">📍 ${escapeHtml(v.address)}</p>` : ''}
+                <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-700">${escapeHtml(v.env)}</span>
+                  ${v.sports.map(sp => `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-500/15 text-blue-300 border border-blue-500/25">${escapeHtml(sp)}</span>`).join('')}
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                <a href="${getMapsDirectionsUrl(v.name, v.address || '')}" target="_blank" rel="noopener noreferrer" title="Googleマップで経路を見る" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold flex items-center gap-1 transition-colors">
+                  <span>🧭 経路</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-appbg/80 rounded-xl p-2.5 border border-borderdark/60 mb-2">
+              <div class="text-[11px]"><span class="text-slate-500">SS:</span> <span class="text-blue-300 font-semibold">${escapeHtml(v.ss)}</span></div>
+              <div class="text-[11px]"><span class="text-slate-500">F値:</span> <span class="text-slate-200 font-semibold">${escapeHtml(v.f)}</span></div>
+              <div class="text-[11px]"><span class="text-slate-500">ISO:</span> <span class="text-slate-200 font-semibold">${escapeHtml(v.iso)}</span></div>
+              <div class="text-[11px]"><span class="text-slate-500">WB:</span> <span class="text-slate-200 font-semibold">${escapeHtml(v.wb)}</span></div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+              ${escapeHtml(v.memo || v.flicker)}
+            </p>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function onVenueSearch(val) {
+      state.venueSearch = val;
+      render();
+    }
+
+    // ==========================================
+    // 8. 「ログ」タブ描画
+    // ==========================================
+    function renderLogsTab() {
+      const sorted = [...state.logs].sort((a, b) => b.date.localeCompare(a.date));
+
+      if (sorted.length === 0) {
+        return `
+          <div class="mt-10 text-center py-10 px-4 bg-cardbg/60 rounded-2xl border border-dashed border-borderdark">
+            <p class="text-slate-300 text-sm font-medium mb-1">観戦ログはまだありません</p>
+            <p class="text-slate-500 text-xs">右下の＋ボタンから当日の撮影振り返りを記録しましょう。</p>
+          </div>
+        `;
+      }
+
+      return `<div class="space-y-3">` + sorted.map(l => {
+        const sp = SPORTS[l.sport] || SPORTS.npb;
+        return `
+          <div class="bg-cardbg rounded-2xl border border-borderdark p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${sp.badge}">${sp.short}</span>
+                <span class="text-xs font-bold text-slate-300">${escapeHtml(l.date)}</span>
+              </div>
+              <button onclick="deleteLog('${l.id}')" class="text-slate-500 hover:text-rose-400 p-1 transition-colors" title="削除">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+            <h3 class="text-sm font-bold text-white mb-1">${escapeHtml(l.matchup)}</h3>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 mb-2.5">
+              <a href="${getMapsSearchUrl(l.venue)}" target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:underline flex items-center gap-1">
+                <span>📍 ${escapeHtml(l.venue)}</span>
+                <span class="text-[10px] text-slate-500">↗</span>
+              </a>
+              ${l.seat ? `<span>💺 ${escapeHtml(l.seat)}</span>` : ''}
+            </div>
+            <div class="bg-appbg/80 rounded-xl p-2.5 border border-borderdark/60">
+              <div class="text-[10px] font-semibold text-blue-400 mb-1">次回への申し送りメモ</div>
+              <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">${escapeHtml(l.memo)}</p>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveState();
+      render();
+      showToast('観戦ログを削除しました');
+    }
+
+    // ==========================================
+    // 9. モーダル制御
+    // ==========================================
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modal-overlay') closeModal();
+    }
+
+    function handleFabClick() {
+      if (state.activeTab === 'schedule') openAddGameModal(state.selectedDate);
+      else if (state.activeTab === 'venues') openVenueFormModal(null);
+      else if (state.activeTab === 'logs') openAddLogModal();
+    }
+
+    // --- 会場カメラ設定詳細モーダル ---
+    function openVenueDetailModal(venueId) {
+      const v = state.venues.find(x => x.id === venueId);
+      if (!v) return;
+
+      openModal(`
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">${escapeHtml(v.env)}</span>
+            <h2 class="text-base font-bold text-white mt-1.5">${escapeHtml(v.name)}</h2>
+            ${v.address ? `<p class="text-[11px] text-slate-400 mt-0.5">📍 ${escapeHtml(v.address)}</p>` : ''}
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-appbg text-slate-400 hover:text-white">✕</button>
+        </div>
+
+        <!-- Googleマップ＆経路案内ボタン -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <a href="${getMapsSearchUrl(v.name, v.address || '')}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <span>📍 地図を開く</span>
+          </a>
+          <a href="${getMapsDirectionsUrl(v.name, v.address || '')}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <span>🧭 現在地から経路</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          ${v.sports.map(sp => `<span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-900 text-slate-300 border border-slate-700">${escapeHtml(sp)}</span>`).join('')}
+        </div>
+
+        <div class="bg-appbg rounded-2xl border border-borderdark p-3.5 mb-3.5 space-y-2.5">
+          <div class="flex justify-between text-xs border-b border-borderdark/70 pb-2 gap-2">
+            <span class="text-slate-400 shrink-0">ボディ・レンズ</span>
+            <span class="font-bold text-white text-right">${escapeHtml(v.gear)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <div class="text-[10px] text-slate-400">シャッタースピード</div>
+              <div class="text-sm font-bold text-blue-300">${escapeHtml(v.ss)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">F値</div>
+              <div class="text-sm font-bold text-white">${escapeHtml(v.f)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">ISO目安</div>
+              <div class="text-sm font-bold text-white">${escapeHtml(v.iso)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">ホワイトバランス</div>
+              <div class="text-sm font-bold text-white">${escapeHtml(v.wb)}</div>
+            </div>
+          </div>
+        </div>
+
+        ${v.flicker ? `
+          <div class="mb-3">
+            <div class="text-xs font-semibold text-amber-300 mb-1">フリッカー対策メモ</div>
+            <div class="bg-appbg/70 rounded-xl p-3 border border-borderdark text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(v.flicker)}</div>
+          </div>
+        ` : ''}
+
+        <div class="mb-5">
+          <div class="text-xs font-semibold text-slate-300 mb-1">座席からの見え方・撮影メモ</div>
+          <div class="bg-appbg/70 rounded-xl p-3 border border-borderdark text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(v.memo || '未記入')}</div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="openVenueFormModal('${v.id}')" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
+            設定を編集
+          </button>
+          <button onclick="deleteVenue('${v.id}')" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">
+            削除
+          </button>
+        </div>
+      `);
+    }
+
+    // --- 会場追加・編集モーダル ---
+    function openVenueFormModal(venueId, prefillName = '') {
+      const v = venueId ? state.venues.find(x => x.id === venueId) : null;
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-white">${v ? '会場設定を編集' : '新規会場を登録'}</h2>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-appbg text-slate-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="saveVenueForm(event, '${venueId || ''}')" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">会場名 *</label>
+            <input id="vf-name" required value="${escapeHtml(v ? v.name : prefillName)}" placeholder="例: 国立代々木競技場 第二体育館" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">住所（任意・マップ検索精度アップ用）</label>
+            <input id="vf-address" value="${escapeHtml(v ? (v.address || '') : '')}" placeholder="例: 東京都渋谷区神南2-1-1" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-400 mb-1">屋内 / 屋外</label>
+              <select id="vf-env" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white">
+                <option value="屋内" ${!v || v.env === '屋内' ? 'selected' : ''}>屋内</option>
+                <option value="屋外" ${v && v.env === '屋外' ? 'selected' : ''}>屋外</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">対象競技（カンマ区切り）</label>
+              <input id="vf-sports" value="${escapeHtml(v ? (v.sports || []).join(', ') : '')}" placeholder="例: Wリーグ, SVリーグ" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">使用ボディ・レンズ</label>
+            <input id="vf-gear" value="${escapeHtml(v ? (v.gear || '') : 'EOS R6 II / 70-200mm F2.8')}" placeholder="例: EOS R6 II / 70-200mm F2.8" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-400 mb-1">SS</label>
+              <input id="vf-ss" value="${escapeHtml(v ? v.ss : '1/1000')}" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">F値</label>
+              <input id="vf-f" value="${escapeHtml(v ? v.f : 'F2.8')}" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">ISO目安</label>
+              <input id="vf-iso" value="${escapeHtml(v ? v.iso : '3200')}" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">ホワイトバランス</label>
+              <input id="vf-wb" value="${escapeHtml(v ? v.wb : '4200K')}" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">フリッカー対策メモ</label>
+            <textarea id="vf-flicker" rows="2" placeholder="フリッカーレスON推奨、色温度固定など" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white">${escapeHtml(v ? (v.flicker || '') : '')}</textarea>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">座席からの見え方・撮影メモ</label>
+            <textarea id="vf-memo" rows="3" placeholder="手すり被り、ネット抜き、距離感など" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white">${escapeHtml(v ? (v.memo || '') : '')}</textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg">
+            保存する
+          </button>
+        </form>
+      `);
+    }
+
+    function saveVenueForm(e, venueId) {
+      e.preventDefault();
+      const data = {
+        id: venueId || 'v_' + Date.now(),
+        name: document.getElementById('vf-name').value.trim(),
+        address: document.getElementById('vf-address').value.trim(),
+        env: document.getElementById('vf-env').value,
+        sports: document.getElementById('vf-sports').value.split(',').map(s => s.trim()).filter(Boolean),
+        gear: document.getElementById('vf-gear').value.trim(),
+        ss: document.getElementById('vf-ss').value.trim(),
+        f: document.getElementById('vf-f').value.trim(),
+        iso: document.getElementById('vf-iso').value.trim(),
+        wb: document.getElementById('vf-wb').value.trim(),
+        flicker: document.getElementById('vf-flicker').value.trim(),
+        memo: document.getElementById('vf-memo').value.trim()
+      };
+
+      if (venueId) {
+        const idx = state.venues.findIndex(v => v.id === venueId);
+        if (idx >= 0) state.venues[idx] = data;
+      } else {
+        state.venues.unshift(data);
+      }
+
+      saveState();
+      closeModal();
+      render();
+      showToast(venueId ? '会場設定を更新しました' : '新しい会場を登録しました');
+    }
+
+    function deleteVenue(venueId) {
+      state.venues = state.venues.filter(v => v.id !== venueId);
+      saveState();
+      closeModal();
+      render();
+      showToast('会場設定を削除しました');
+    }
+
+    // --- 試合予定 手動追加モーダル（チーム選択対応） ---
+    function openAddGameModal(prefillDate = '2027-01-15') {
+      const venueOptions = state.venues.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`).join('');
+      const initialSport = state.scheduleFilterSport !== 'all' ? state.scheduleFilterSport : 'rugby';
+      const teamOptions = getAllTeamsForSport(initialSport).map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-white">試合予定を手動追加</h2>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-appbg text-slate-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="saveNewGame(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">競技カテゴリー</label>
+            <select id="gf-sport" onchange="updateGameFormTeams(this.value)" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white">
+              ${Object.values(SPORTS).map(s => `<option value="${s.id}" ${s.id === initialSport ? 'selected' : ''}>${s.name} (${s.short})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">応援チーム（任意・カスタムチーム含む）</label>
+            <select id="gf-team" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white">
+              <option value="">指定なし（常に表示）</option>
+              ${teamOptions}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-400 mb-1">日付 *</label>
+              <input id="gf-date" type="date" required value="${escapeHtml(prefillDate)}" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">開始時刻</label>
+              <input id="gf-time" type="time" value="14:00" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">対戦カード *</label>
+            <input id="gf-matchup" required placeholder="例: 筑波大ラグビー部 vs 早稲田大" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">会場名 *</label>
+            <input id="gf-venue" list="venue-datalist" required placeholder="例: 秩父宮ラグビー場" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            <datalist id="venue-datalist">${venueOptions}</datalist>
+          </div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer">
+            <input id="gf-attending" type="checkbox" checked class="w-4 h-4 rounded accent-amber-400" />
+            <span class="text-slate-200">★ 現地観戦予定として登録する</span>
+          </label>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg">
+            予定を追加
+          </button>
+        </form>
+      `);
+    }
+
+    function updateGameFormTeams(sportId) {
+      const select = document.getElementById('gf-team');
+      if (!select) return;
+      const teams = getAllTeamsForSport(sportId);
+      select.innerHTML = `<option value="">指定なし（常に表示）</option>` +
+        teams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+    }
+
+    function saveNewGame(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('gf-date').value;
+      const selectedTeam = document.getElementById('gf-team').value;
+      state.games.push({
+        id: 'g_' + Date.now(),
+        sport: document.getElementById('gf-sport').value,
+        date: dateVal,
+        time: document.getElementById('gf-time').value,
+        team: selectedTeam,
+        matchup: document.getElementById('gf-matchup').value.trim(),
+        venue: document.getElementById('gf-venue').value.trim(),
+        attending: document.getElementById('gf-attending').checked
+      });
+      if (selectedTeam && !state.followedTeams.includes(selectedTeam)) {
+        state.followedTeams.push(selectedTeam);
+      }
+      if (dateVal) {
+        const parts = dateVal.split('-');
+        state.calYear = parseInt(parts[0], 10);
+        state.calMonth = parseInt(parts[1], 10) - 1;
+        state.selectedDate = dateVal;
+      }
+      saveState();
+      closeModal();
+      render();
+      showToast('試合予定を追加しました');
+    }
+
+    // --- 公式サイトテキストから一括登録モーダル ---
+    let bulkParsedItems = [];
+
+    function openBulkImportModal() {
+      bulkParsedItems = [];
+      const initialSport = state.scheduleFilterSport !== 'all' ? state.scheduleFilterSport : 'wleague';
+      const teamOptions = getAllTeamsForSport(initialSport).map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-white">📋 テキストから予定を一括登録</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">公式サイトの日程ページをコピー＆ペーストして自動抽出</p>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-appbg text-slate-400 hover:text-white">✕</button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-400 mb-1">競技カテゴリー</label>
+              <select id="bi-sport" onchange="updateBulkFormTeams(this.value)" class="w-full bg-appbg border border-borderdark rounded-xl px-2.5 py-2 text-white">
+                ${Object.values(SPORTS).map(s => `<option value="${s.id}" ${s.id === initialSport ? 'selected' : ''}>${s.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">年（省略時）</label>
+              <input id="bi-year" type="number" value="${state.calYear}" min="2024" max="2030" class="w-full bg-appbg border border-borderdark rounded-xl px-2.5 py-2 text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-400 mb-1">紐づける応援チーム</label>
+            <select id="bi-team" class="w-full bg-appbg border border-borderdark rounded-xl px-2.5 py-2 text-white">
+              <option value="">指定なし（常に表示）</option>
+              ${teamOptions}
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-slate-400">公式サイトの日程テキストを貼り付け</label>
+              <button type="button" onclick="insertBulkSampleText()" class="text-[11px] text-blue-400 hover:text-blue-300 font-semibold">
+                サンプルを入力
+              </button>
+            </div>
+            <textarea id="bi-text" rows="5" placeholder="例：&#10;2027年03月06日(土) 14:00&#10;富士通レッドウェーブ vs トヨタ自動車アンテロープス&#10;開催地 横須賀アリーナ" class="w-full bg-appbg border border-borderdark rounded-xl p-2.5 text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none leading-relaxed"></textarea>
+          </div>
+
+          <button type="button" onclick="runBulkParse()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-1.5">
+            <span>🔍 テキストを解析してプレビュー</span>
+          </button>
+
+          <!-- 解析結果プレビュー表示エリア -->
+          <div id="bi-preview-area" class="hidden pt-2 border-t border-borderdark/80"></div>
+        </div>
+      `);
+    }
+
+    function updateBulkFormTeams(sportId) {
+      const select = document.getElementById('bi-team');
+      if (!select) return;
+      const teams = getAllTeamsForSport(sportId);
+      select.innerHTML = `<option value="">指定なし（常に表示）</option>` +
+        teams.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+    }
+
+    function insertBulkSampleText() {
+      const ta = document.getElementById('bi-text');
+      if (!ta) return;
+      ta.value = `2027年02月06日(土) 14:30
+東芝ブレイブルーパス東京 vs クボタスピアーズ船橋・東京ベイ
+会場：秩父宮ラグビー場
+
+2027/02/13(土) 14:05
+東京グレートベアーズ vs サントリーサンバーズ大阪
+開催地 有明アリーナ
+
+3月20日(土) 13:00
+筑波大 硬式野球部 vs 東海大（オープン戦）
+筑波大野球場`;
+    }
+
+    // 公式サイトの様々なフォーマットから日程ブロックを自動抽出
+    function parseScheduleText(rawText, defaultYear, selectedTeam) {
+      const lines = rawText
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      // 日付マッチ用正規表現（YYYY年M月D日 / YYYY/M/D / YYYY-M-D / M月D日 / M/D）
+      const fullDateRe = /(\d{4})\s*[年\/\.\-]\s*(\d{1,2})\s*[月\/\.\-]\s*(\d{1,2})\s*日?/;
+      const shortDateRe = /(?:^|[^\d])(\d{1,2})\s*[月\/]\s*(\d{1,2})\s*日?(?:\s*[\(（][月火水木金土日](?:曜日)?[\)）])?/;
+      const timeRe = /(\d{1,2})\s*[:：時]\s*(\d{2})/;
+
+      // 会場キーワード判定
+      const venuePrefixRe = /^(?:開催地|会場|場所|スタジアム|アリーナ)\s*[:：]?\s*(.+)$/;
+      const venueKeywordRe = /(?:アリーナ|体育館|ドーム|スタジアム|球場|ラグビー場|武道館|カピオ|競技場|グラウンド|スポーツセンター|パーク|センター|ホール)/;
+
+      // ノイズ行（チケット・配信・住所など）を除外
+      const noiseRe = /^(?:〒|住\s*所|ライブ配信|チケット|試合詳細|バスケットLIVE|NHK|備\s*考|※|詳細はこちら|購入|MAP|アクセス|放送|配信|結果|HOME|AWAY|VS$)/i;
+
+      const blocks = [];
+      let current = null;
+
+      for (const line of lines) {
+        let matchedDate = null;
+        let restAfterDate = line;
+
+        const mFull = line.match(fullDateRe);
+        if (mFull) {
+          const y = mFull[1];
+          const m = String(parseInt(mFull[2], 10)).padStart(2, '0');
+          const d = String(parseInt(mFull[3], 10)).padStart(2, '0');
+          matchedDate = `${y}-${m}-${d}`;
+          restAfterDate = line.replace(mFull[0], '').trim();
+        } else {
+          const mShort = line.match(shortDateRe);
+          // 郵便番号や時刻などの誤爆防止（月1-12、日1-31）
+          if (mShort) {
+            const mo = parseInt(mShort[1], 10);
+            const da = parseInt(mShort[2], 10);
+            if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) {
+              matchedDate = `${defaultYear}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}`;
+              restAfterDate = line.replace(mShort[0], '').trim();
+            }
+          }
+        }
+
+        if (matchedDate) {
+          if (current) blocks.push(current);
+          current = {
+            checked: true,
+            date: matchedDate,
+            time: '',
+            matchup: '',
+            venue: '',
+            candidates: []
+          };
+          // 日付行に時刻が含まれている場合
+          const tm = restAfterDate.match(timeRe);
+          if (tm) {
+            current.time = `${String(parseInt(tm[1], 10)).padStart(2, '0')}:${tm[2]}`;
+            restAfterDate = restAfterDate.replace(tm[0], '').replace(/[〜~～]/g, '').trim();
+          }
+          // 曜日表記を削った残りが有効なら候補へ
+          const cleanedRest = restAfterDate.replace(/^[\(（][月火水木金土日](?:曜日)?[\)）]\s*/, '').trim();
+          if (cleanedRest && !noiseRe.test(cleanedRest)) {
+            current.candidates.push(cleanedRest);
+          }
+          continue;
+        }
+
+        if (!current) continue;
+        if (noiseRe.test(line)) continue;
+
+        // 時刻の検出
+        if (!current.time) {
+          const tm = line.match(timeRe);
+          if (tm) {
+            current.time = `${String(parseInt(tm[1], 10)).padStart(2, '0')}:${tm[2]}`;
+            const rest = line.replace(tm[0], '').replace(/[〜~～]|KO|TIPOFF|試合開始/gi, '').trim();
+            if (rest && !noiseRe.test(rest)) current.candidates.push(rest);
+            continue;
+          }
+        }
+
+        // 会場の検出（明示的プレフィックス優先）
+        const vp = line.match(venuePrefixRe);
+        if (vp && vp[1]) {
+          current.venue = vp[1].trim();
+          continue;
+        }
+
+        current.candidates.push(line);
+      }
+      if (current) blocks.push(current);
+
+      // 各ブロックの候補行から「会場」と「対戦カード」を整理
+      return blocks.map(b => {
+        const matchupParts = [];
+        for (const c of b.candidates) {
+          if (!b.venue && venueKeywordRe.test(c) && !/(?:vs|VS|対)/.test(c)) {
+            b.venue = c;
+          } else {
+            matchupParts.push(c);
+          }
+        }
+        // 対戦カード候補（vsを含む行があれば優先、なければ最大2行を結合）
+        const vsLine = matchupParts.find(p => /(?:vs|VS|対)/.test(p));
+        if (vsLine) {
+          b.matchup = vsLine;
+        } else if (matchupParts.length >= 2) {
+          // 大会名＋チーム名などのケース
+          b.matchup = matchupParts.slice(0, 2).join(' / ');
+        } else if (matchupParts.length === 1) {
+          b.matchup = matchupParts[0];
+        } else {
+          b.matchup = selectedTeam ? `${selectedTeam} 試合` : '試合予定';
+        }
+
+        return {
+          checked: true,
+          date: b.date,
+          time: b.time || '14:00',
+          matchup: b.matchup,
+          venue: b.venue || '会場未定'
+        };
+      });
+    }
+
+    function runBulkParse() {
+      const rawText = document.getElementById('bi-text').value;
+      const defaultYear = parseInt(document.getElementById('bi-year').value, 10) || state.calYear;
+      const selectedTeam = document.getElementById('bi-team').value;
+      const previewArea = document.getElementById('bi-preview-area');
+
+      if (!rawText.trim()) {
+        showToast('テキストを貼り付けてください');
+        return;
+      }
+
+      bulkParsedItems = parseScheduleText(rawText, defaultYear, selectedTeam);
+      previewArea.classList.remove('hidden');
+
+      if (bulkParsedItems.length === 0) {
+        previewArea.innerHTML = `
+          <div class="bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 text-center text-rose-300 text-xs">
+            日付を検出できませんでした。「2027/3/6」や「3月6日」などの日付が含まれるテキストを貼り付けてください。
+          </div>
+        `;
+        return;
+      }
+
+      renderBulkPreview();
+    }
+
+    function renderBulkPreview() {
+      const previewArea = document.getElementById('bi-preview-area');
+      const checkedCount = bulkParsedItems.filter(x => x.checked).length;
+
+      previewArea.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-emerald-300">✅ ${bulkParsedItems.length}件の予定を検出しました</span>
+          <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+            <input id="bi-attending" type="checkbox" class="w-3.5 h-3.5 rounded accent-amber-400" />
+            <span>すべて★現地観戦にする</span>
+          </label>
+        </div>
+
+        <div class="space-y-2 max-h-60 overflow-y-auto pr-1 mb-3">
+          ${bulkParsedItems.map((item, idx) => `
+            <div class="bg-appbg border ${item.checked ? 'border-blue-500/40' : 'border-borderdark/50 opacity-50'} rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center gap-2">
+                <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleBulkItem(${idx}, this.checked)" class="w-4 h-4 rounded accent-blue-500 shrink-0" />
+                <input type="date" value="${escapeHtml(item.date)}" onchange="updateBulkItem(${idx}, 'date', this.value)" class="bg-cardbg border border-borderdark rounded-lg px-2 py-1 text-[11px] text-white" />
+                <input type="time" value="${escapeHtml(item.time)}" onchange="updateBulkItem(${idx}, 'time', this.value)" class="bg-cardbg border border-borderdark rounded-lg px-2 py-1 text-[11px] text-white" />
+              </div>
+              <input type="text" value="${escapeHtml(item.matchup)}" onchange="updateBulkItem(${idx}, 'matchup', this.value)" placeholder="対戦カード" class="w-full bg-cardbg border border-borderdark rounded-lg px-2 py-1 text-[11px] text-white font-semibold" />
+              <input type="text" value="${escapeHtml(item.venue)}" onchange="updateBulkItem(${idx}, 'venue', this.value)" placeholder="会場名" class="w-full bg-cardbg border border-borderdark rounded-lg px-2 py-1 text-[11px] text-emerald-300" />
+            </div>
+          `).join('')}
+        </div>
+
+        <button type="button" onclick="commitBulkImport()" ${checkedCount === 0 ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-xs shadow-lg">
+          選択した ${checkedCount}件を一括登録する
+        </button>
+      `;
+    }
+
+    function toggleBulkItem(idx, checked) {
+      if (bulkParsedItems[idx]) {
+        bulkParsedItems[idx].checked = checked;
+        renderBulkPreview();
+      }
+    }
+
+    function updateBulkItem(idx, field, val) {
+      if (bulkParsedItems[idx]) {
+        bulkParsedItems[idx][field] = val;
+      }
+    }
+
+    function commitBulkImport() {
+      const sport = document.getElementById('bi-sport').value;
+      const team = document.getElementById('bi-team').value;
+      const attendingEl = document.getElementById('bi-attending');
+      const attending = attendingEl ? attendingEl.checked : false;
+
+      const targets = bulkParsedItems.filter(x => x.checked && x.date);
+      if (targets.length === 0) return;
+
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      targets.forEach((item, i) => {
+        const isDup = state.games.some(g =>
+          g.date === item.date &&
+          g.time === item.time &&
+          g.matchup === item.matchup
+        );
+        if (isDup) {
+          skippedCount++;
+          return;
+        }
+        state.games.push({
+          id: 'g_bulk_' + Date.now() + '_' + i,
+          sport,
+          date: item.date,
+          time: item.time || '14:00',
+          team,
+          matchup: item.matchup.trim() || '試合予定',
+          venue: item.venue.trim() || '会場未定',
+          attending
+        });
+        addedCount++;
+      });
+
+      if (team && !state.followedTeams.includes(team)) {
+        state.followedTeams.push(team);
+      }
+
+      // 追加した最初の試合の月へカレンダーを移動
+      if (targets[0] && targets[0].date) {
+        const parts = targets[0].date.split('-');
+        state.calYear = parseInt(parts[0], 10);
+        state.calMonth = parseInt(parts[1], 10) - 1;
+        state.selectedDate = targets[0].date;
+      }
+
+      saveState();
+      closeModal();
+      render();
+      showToast(skippedCount > 0
+        ? `${addedCount}件を登録しました（重複${skippedCount}件をスキップ）`
+        : `${addedCount}件の試合予定を一括登録しました！`
+      );
+    }
+
+    // --- 観戦ログ追加モーダル ---
+    function openAddLogModal() {
+      const venueOptions = state.venues.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`).join('');
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base font-bold text-white">観戦＆撮影ログを追加</h2>
+          <button onclick="closeModal()" class="p-1.5 rounded-xl bg-appbg text-slate-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="saveNewLog(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-400 mb-1">競技</label>
+              <select id="lf-sport" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white">
+                ${Object.values(SPORTS).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">観戦日 *</label>
+              <input id="lf-date" type="date" required value="2026-12-31" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">対戦カード *</label>
+            <input id="lf-matchup" required placeholder="例: 富士通 vs デンソー" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-400 mb-1">会場 *</label>
+              <input id="lf-venue" list="log-venue-list" required placeholder="例: 大田区総合体育館" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+              <datalist id="log-venue-list">${venueOptions}</datalist>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">座席位置</label>
+              <input id="lf-seat" placeholder="例: 2階前列" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">次回への申し送りメモ *</label>
+            <textarea id="lf-memo" required rows="3" placeholder="AFエリア、レンズ選択、明るさなどの振り返り" class="w-full bg-appbg border border-borderdark rounded-xl px-3 py-2 text-white"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg">
+            ログを保存
+          </button>
+        </form>
+      `);
+    }
+
+    function saveNewLog(e) {
+      e.preventDefault();
+      state.logs.unshift({
+        id: 'l_' + Date.now(),
+        sport: document.getElementById('lf-sport').value,
+        date: document.getElementById('lf-date').value,
+        matchup: document.getElementById('lf-matchup').value.trim(),
+        venue: document.getElementById('lf-venue').value.trim(),
+        seat: document.getElementById('lf-seat').value.trim(),
+        memo: document.getElementById('lf-memo').value.trim()
+      });
+      saveState();
+      closeModal();
+      render();
+      showToast('観戦ログを保存しました');
+    }
+
+    // --- データリセット確認モーダル ---
+    function openResetModal() {
+      openModal(`
+        <h2 class="text-base font-bold text-white mb-2">データを初期化しますか？</h2>
+        <p class="text-xs text-slate-400 leading-relaxed mb-5">
+          フォローチーム、追加した試合予定、編集した会場カメラ設定、観戦ログをすべて初期サンプル状態に戻します。
+        </p>
+        <div class="flex gap-2">
+          <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-appbg border border-borderdark text-slate-300 text-xs font-bold">
+            キャンセル
+          </button>
+          <button onclick="resetToDefaults(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+            初期化する
+          </button>
+        </div>
+      `);
+    }
+
+    // ==========================================
+    // 10. 初期化実行
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      render();
+    });
+  </script>
+</body>
+</html>
